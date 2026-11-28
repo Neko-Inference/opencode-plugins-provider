@@ -76,7 +76,7 @@ Pass options with the object form when the defaults do not fit:
 {
   "plugins": [
     {
-      "package": "./plugins/provider",
+      "package": "github:Neko-Inference/opencode-plugins-provider",
       "options": {
         "providerID": "neko-ai",
         "name": "Neko AI",
@@ -114,6 +114,30 @@ Pass options with the object form when the defaults do not fit:
 
 Placeholder `max_output_tokens: null` falls back to `output`, capped at the
 model's context window.
+
+## Coming from a hard-coded provider
+
+If you previously had a hand-written provider block (for example `providers.neko`
+with a `models` map and a `{file:...}` API key), delete that block. The key moves
+into `/connect`, and the model list is discovered, so keeping the old block only
+shadows it.
+
+```diff
+ {
+   "$schema": "https://opencode.ai/config.json",
+   "plugins": ["github:Neko-Inference/opencode-plugins-provider"],
+-  "providers": {
+-    "neko": {
+-      "name": "Neko AI",
+-      "settings": { "apiKey": "{file:~/.config/opencode/neko.key}" },
+-      "models": { "…": {} }
+-    }
+-  }
+ }
+```
+
+Then restart OpenCode and run `/connect` once. The old key file is no longer
+read and can be deleted.
 
 ## Notes
 
