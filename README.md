@@ -1,0 +1,108 @@
+# opencode-plugins-provider
+
+Auto-discovers models from an OpenAI-compatible `/models` endpoint and registers
+them in [OpenCode](https://opencode.ai) V2 with:
+
+- reasoning-effort variants (`#low`, `#high`, …) taken from the endpoint
+- context/output limits (`context_window`, `max_output_tokens`)
+- vision input and per-million pricing when the endpoint reports them
+- automatic refresh (default: every 5 minutes)
+
+## Install
+
+```bash
+git clone https://github.com/Neko-Inference/opencode-plugins-provider \
+  ~/.config/opencode/plugins/provider
+```
+
+Add the plugin to `~/.config/opencode/opencode.json`:
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": ["./plugins/provider"],
+}
+```
+
+No options are required. The defaults target Neko AI
+(`https://api.neko-inference.com/v1`).
+
+## Connect
+
+1. Run `/connect`.
+2. Pick **Neko AI** and paste your API key.
+3. Run `/models` and choose a model.
+
+The key is stored by OpenCode's credential store. Models appear as soon as the
+key is connected and refresh in the background afterwards.
+
+## Use
+
+```bash
+opencode run --model neko-ai/deepseek-v4.1-flash-1017-eco#low "Refactor parseToken"
+```
+
+Variants come from each model's `efforts` list. In the TUI, select the variant
+from the model picker.
+
+## Options
+
+Pass options with the object form when the defaults do not fit:
+
+```jsonc
+{
+  "plugins": [
+    {
+      "package": "./plugins/provider",
+      "options": {
+        "providerID": "neko-ai",
+        "name": "Neko AI",
+        "baseURL": "https://api.neko-inference.com/v1",
+        "refresh": 300000,
+      },
+    },
+  ],
+}
+```
+
+| Option           | Default                            | Description                                      |
+| ---------------- | ---------------------------------- | ------------------------------------------------ |
+| `providerID`     | `neko-ai`                          | Provider ID registered with OpenCode             |
+| `integrationID`  | `providerID`                       | Integration used by `/connect`                   |
+| `baseURL`        | `https://api.neko-inference.com/v1`| OpenAI-compatible base URL (must include `/v1`)  |
+| `name`           | `Neko AI`                          | Display name in `/connect` and `/models`         |
+| `apiKey`         | —                                  | Fixed key for non-interactive use; skips `/connect` |
+| `context`        | `200000`                           | Context fallback when the endpoint omits it      |
+| `output`         | `32768`                            | Output-token fallback when the endpoint omits it |
+| `refresh`        | `300000`                           | Refresh interval in milliseconds                 |
+| `reasoningField` | `reasoning_content`                | Streamed reasoning field for reasoning models    |
+
+### Endpoint fields
+
+| Endpoint field                  | OpenCode field                         |
+| ------------------------------- | -------------------------------------- |
+| `id`                            | model ID                               |
+| `display_name`                  | model name                             |
+| `context_window`                | `limit.context`                        |
+| `max_output_tokens`             | `limit.output`                         |
+| `capabilities: ["vision"]`      | `capabilities.input` includes `image`  |
+| `efforts`                       | `variants` with `settings.reasoningEffort` |
+| `pricing.input/output/cache_*`  | `cost` per million tokens              |
+
+Placeholder `max_output_tokens: null` falls back to `output`, capped at the
+model's context window.
+
+## Notes
+
+The plugin owns the provider it registers. Do not also define the same ID under
+`providers`, because configuration-defined models take precedence and an empty
+model map hides the discovered inventory.
+
+## Development
+
+```bash
+bun install
+bun check.ts
+bun x tsc --noEmit --strict --skipLibCheck --target esnext \
+  --module esnext --moduleResolution bundler --types node index.ts check.ts
+```
