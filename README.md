@@ -10,12 +10,27 @@ them in [OpenCode](https://opencode.ai) V2 with:
 
 ## Install
 
+One command:
+
+```bash
+opencode plugin add github:Neko-Inference/opencode-plugins-provider
+```
+
+That's it — it installs the plugin and writes the entry into
+`~/.config/opencode/opencode.json`. Restart OpenCode and skip to
+[Connect](#connect).
+
+<details>
+<summary>Other ways to install</summary>
+
+From a local clone:
+
 ```bash
 git clone https://github.com/Neko-Inference/opencode-plugins-provider \
   ~/.config/opencode/plugins/provider
 ```
 
-Add the plugin to `~/.config/opencode/opencode.json`:
+then in `~/.config/opencode/opencode.json`:
 
 ```jsonc
 {
@@ -23,6 +38,14 @@ Add the plugin to `~/.config/opencode/opencode.json`:
   "plugins": ["./plugins/provider"],
 }
 ```
+
+Or point at a directory directly:
+
+```jsonc
+{ "plugins": ["/home/you/code/opencode-plugins-provider"] }
+```
+
+</details>
 
 No options are required. The defaults target Neko AI
 (`https://api.neko-inference.com/v1`).

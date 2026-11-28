@@ -133,7 +133,7 @@ export default Plugin.define({
     await ctx.integration.transform((editor) => {
       if (!editor.get(integrationID)) {
         editor.update(integrationID, (integration) => {
-          integration.name = options.name ?? integrationID;
+          integration.name = options.name ?? "Neko AI";
         });
       }
       editor.method.update({
