@@ -166,14 +166,28 @@ export default Plugin.define({
 
     let apiKey = await resolveApiKey();
     let models: Model.Info[] = [];
+    let loaded = false;
 
-    const refresh = async () => {
+    const load = async () => {
       apiKey = await resolveApiKey();
       if (!apiKey) return;
       const fetched = await fetchModels(baseURL, apiKey);
       models = fetched.map((raw) => toModel(providerID, raw, options));
+      loaded = true;
+    };
+
+    const refresh = async () => {
+      await load();
       await ctx.provider.reload();
     };
+
+    // Force a fresh inventory on every load (setup runs on restart) so models
+    // added or removed upstream replace whatever was persisted last session.
+    try {
+      await load();
+    } catch (error) {
+      console.warn(`[provider-models] initial fetch failed: ${error}`);
+    }
 
     await ctx.provider.transform((editor) => {
       const info = {
@@ -195,17 +209,11 @@ export default Plugin.define({
           provider.integrationID = integrationID;
           provider.settings = { ...(provider.settings ?? {}), ...info.settings };
         });
-        if (models.length > 0) editor.models.set(providerID, models);
+        if (loaded) editor.models.set(providerID, models);
       } else {
         editor.add({ info, models });
       }
     });
-
-    try {
-      await refresh();
-    } catch (error) {
-      console.warn(`[provider-models] initial fetch failed: ${error}`);
-    }
 
     const controller = new AbortController();
     void (async () => {

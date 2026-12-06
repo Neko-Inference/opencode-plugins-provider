@@ -6,7 +6,10 @@ them in [OpenCode](https://opencode.ai) V2 with:
 - reasoning-effort variants (`#low`, `#high`, …) taken from the endpoint
 - context/output limits (`context_window`, `max_output_tokens`)
 - vision input and per-million pricing when the endpoint reports them
-- automatic refresh (default: every 5 minutes)
+- automatic refresh (default: every 5 minutes), plus a forced reload on
+  every OpenCode restart so upstream model changes apply immediately
+- an `inference on Neko` badge in the session sidebar while one of the
+  provider's models is selected
 
 ## Install
 
@@ -99,6 +102,17 @@ Pass options with the object form when the defaults do not fit:
 | `output`         | `32768`                            | Output-token fallback when the endpoint omits it |
 | `refresh`        | `300000`                           | Refresh interval in milliseconds                 |
 | `reasoningField` | `reasoning_content`                | Streamed reasoning field for reasoning models    |
+| `statusIcon`     | `=^._.^=`                          | Sidebar badge icon shown for this provider       |
+| `statusText`     | `inference on Neko`                | Sidebar badge label shown for this provider      |
+
+### Sidebar badge
+
+When a model from this provider is selected, the plugin appends a small badge
+(`=^._.^= inference on Neko`) to the session sidebar. It is additive, so the
+built-in sidebar details stay in place, and it disappears when you switch to a
+model from another provider. Set `statusIcon` or `statusText` to change it. The
+badge uses the `sidebar.footer` slot; edit `tui.tsx` to move it to
+`sidebar.content` instead.
 
 ### Endpoint fields
 
@@ -150,6 +164,5 @@ model map hides the discovered inventory.
 ```bash
 bun install
 bun check.ts
-bun x tsc --noEmit --strict --skipLibCheck --target esnext \
-  --module esnext --moduleResolution bundler --types node index.ts check.ts
+bun x tsc -p tsconfig.json
 ```
