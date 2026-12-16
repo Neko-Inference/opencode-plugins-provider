@@ -110,7 +110,10 @@ Pass options with the object form when the defaults do not fit:
 When a model from this provider is selected, the plugin appends a small badge
 (`=^._.^= inference on Neko`) to the session sidebar. It is additive, so the
 built-in sidebar details stay in place, and it disappears when you switch to a
-model from another provider. Set `statusIcon` or `statusText` to change it. The
+model from another provider. While the session is streaming, the cat runs back
+and forth in the footer and its TPS line shows live generation speed (then the
+exact speed reported by the provider once the step ends); when the session
+finishes it sits still again. Set `statusIcon` or `statusText` to change it. The
 badge uses the `sidebar.footer` slot; edit `tui.tsx` to move it to
 `sidebar.content` instead.
 
