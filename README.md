@@ -110,12 +110,14 @@ Pass options with the object form when the defaults do not fit:
 When a model from this provider is selected, the plugin appends a small badge
 (`=^._.^= inference on Neko`) to the session sidebar. It is additive, so the
 built-in sidebar details stay in place, and it disappears when you switch to a
-model from another provider. While the session is streaming, the cat runs back
-and forth in the footer and its TPS line shows live generation speed (then the
-exact speed reported by the provider once the step ends); when the session
-finishes it sits still again. Set `statusIcon` or `statusText` to change it. The
-badge uses the `sidebar.footer` slot; edit `tui.tsx` to move it to
-`sidebar.content` instead.
+model from another provider. The cat changes state with the session: thought
+dots while thinking, running while streaming, chasing a sparkle during tool
+calls, waiting for permission/forms, `<3` when done, a sad face on errors, and
+sleeping after a quiet spell (with occasional idle blinks). The TPS line shows
+live generation speed and finalises from the provider's usage when the step
+ends. Set `statusIcon` or `statusText` to change the cat or label. The card uses
+the `sidebar.footer` slot; edit `tui.tsx` to move it to `sidebar.content`
+instead.
 
 ### Endpoint fields
 
